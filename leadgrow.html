@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeadGrow · Qualificação de leads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#060B16;
+    --surface:rgba(255,255,255,.035);
+    --surface-soft:rgba(255,255,255,.05);
+    --surface-strong:rgba(255,255,255,.09);
+    --ink:#F3F6FC;
+    --ink-soft:#9AA5BD;
+    --ink-faint:#7C87A3;
+    --brand:#3AA0FF;
+    --brand-2:#7C6CFF;
+    --brand-soft:rgba(58,160,255,.14);
+    --brand-glow:rgba(58,160,255,.45);
+    --line:rgba(255,255,255,.10);
+    --cold:#3AA0FF;
+    --cold-soft:rgba(58,160,255,.14);
+    --warm:#FFB020;
+    --warm-soft:rgba(255,176,32,.14);
+    --hot:#FF5C5C;
+    --hot-soft:rgba(255,92,92,.14);
+    --success:#33D69F;
+    --danger:#FF5C5C;
+    --radius-lg:24px;
+    --radius-md:16px;
+    --radius-sm:12px;
+    --shadow-card:0 1px 0 rgba(255,255,255,.05) inset, 0 20px 44px -26px rgba(0,0,0,.65);
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  html,body{height:100%; overflow-x:hidden;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    position:relative;
+  }
+  body::before{
+    content:'';
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    background:
+      radial-gradient(circle at 10% 8%, rgba(58,160,255,.22), transparent 42%),
+      radial-gradient(circle at 92% 88%, rgba(255,140,60,.16), transparent 45%),
+      var(--bg);
+  }
+  h1,h2,h3{font-family:var(--font-display); margin:0; letter-spacing:-0.01em;}
+  p{margin:0;}
+  button{font-family:inherit;}
+  input,select,textarea{font-family:inherit; font-size:14px; color:var(--ink);}
+  a{color:inherit;}
+  :focus-visible{outline:2px solid var(--brand); outline-offset:2px; border-radius:4px;}
+  .hidden{display:none !important;}
+
+  .app{max-width:1180px; margin:0 auto; padding:28px 24px 70px;}
+
+  /* Topbar */
+  .topbar{display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; padding-bottom:22px; margin-bottom:26px; border-bottom:1px solid var(--line);}
+  .brand{display:flex; align-items:center; gap:14px;}
+  .brand-mark{width:42px; height:42px; border-radius:13px; background:linear-gradient(135deg,var(--brand),var(--brand-2)); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 22px -6px var(--brand-glow); flex-shrink:0;}
+  .brand-text h1{font-size:22px; font-weight:700; color:var(--ink);}
+  .brand-text p{font-size:12.5px; color:var(--ink-soft); margin-top:2px;}
+  .tabs{display:flex; gap:6px; background:var(--surface); padding:4px; border-radius:999px; border:1px solid var(--line); backdrop-filter:blur(16px);}
+  .tab-btn{border:none; background:transparent; padding:9px 18px; border-radius:999px; font-size:13.5px; font-weight:600; color:var(--ink-soft); cursor:pointer; display:flex; align-items:center; gap:8px; transition:background .2s, color .2s;}
+  .tab-btn.active{background:rgba(58,160,255,.16); color:#fff; box-shadow:0 4px 16px -8px var(--brand-glow); border:1px solid rgba(58,160,255,.35);}
+  .tab-count{background:var(--surface-strong); color:var(--ink-soft); font-family:var(--font-mono); font-size:11px; padding:1px 7px; border-radius:999px;}
+  .tab-btn.active .tab-count{background:var(--brand); color:#fff;}
+
+  /* Panels */
+  .panel{display:none; animation:fadeIn .35s ease;}
+  .panel.active{display:block;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow-card); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);}
+  .card-head{padding:24px 24px 4px;}
+  .card-head h2{font-size:18px; color:var(--ink);}
+  .card-head p{font-size:13px; color:var(--ink-soft); margin-top:4px;}
+
+  /* Novo lead */
+  .novo-grid{display:grid; grid-template-columns:1.15fr 1fr; gap:20px; align-items:start;}
+  .form-card{padding:24px; display:flex; flex-direction:column; gap:16px;}
+  .field-row{display:grid; gap:14px;}
+  .field-row.two{grid-template-columns:1fr 1fr;}
+  .field{display:flex; flex-direction:column; gap:6px;}
+  .field label{font-size:12.5px; font-weight:600; color:var(--ink-soft);}
+  .field input[type=text], .field input[type=tel], .field select, .field textarea{
+    border:1px solid var(--line); border-radius:var(--radius-sm); padding:10px 12px; background:var(--surface-soft); color:var(--ink);
+    transition:border-color .15s, background .15s, box-shadow .15s; width:100%;
+  }
+  .field input::placeholder, .field textarea::placeholder{color:var(--ink-faint);}
+  .field input:focus, .field select:focus, .field textarea:focus{border-color:var(--brand); background:rgba(58,160,255,.06); box-shadow:0 0 0 3px rgba(58,160,255,.14);}
+  .field textarea{resize:vertical; min-height:64px;}
+  select{color-scheme:dark;}
+  select, .field select, .toolbar select, .lead-status-col select{background-color:#0E1626 !important;}
+  select option{background-color:#0E1626; color:var(--ink);}
+  .field select{color-scheme:dark;}
+
+  .field-pill label{min-height:38px; display:flex; align-items:flex-end;}
+  .pill-toggle{display:flex; gap:8px;}
+  .pill-opt{flex:1; padding:9px 10px; border-radius:var(--radius-sm); border:1px solid var(--line); background:var(--surface-soft); font-size:13.5px; font-weight:600; color:var(--ink-soft); cursor:pointer; transition:.15s;}
+  .pill-opt[aria-pressed="true"]{background:linear-gradient(135deg,var(--brand),var(--brand-2)); border-color:transparent; color:#fff; box-shadow:0 6px 18px -8px var(--brand-glow);}
+
+  .checkbox-field{display:flex; align-items:center; gap:10px; font-size:13.5px; color:var(--ink); cursor:pointer;}
+  .checkbox-field input{width:17px; height:17px; accent-color:var(--brand); flex-shrink:0;}
+
+  .btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#fff; border:none; border-radius:var(--radius-sm); padding:13px 20px; font-size:14.5px; font-weight:700; cursor:pointer; transition:filter .15s, transform .15s; box-shadow:0 10px 26px -10px var(--brand-glow);}
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-primary:active{transform:scale(.98);}
+  .btn-primary:disabled{opacity:.6; cursor:default;}
+  .btn-block{width:100%;}
+  .btn-ghost{background:var(--surface-soft); border:1px solid var(--line); color:var(--ink-soft); padding:9px 14px; border-radius:var(--radius-sm); font-size:13px; font-weight:600; cursor:pointer; transition:.15s;}
+  .btn-ghost:hover{border-color:var(--brand); color:var(--brand); background:rgba(58,160,255,.08);}
+
+  /* Result panel */
+  .result-card{padding:24px; min-height:420px; display:flex; flex-direction:column;}
+  .result-empty{margin:auto; text-align:center; color:var(--ink-faint); max-width:230px;}
+  .result-empty .re-icon{font-size:32px; margin-bottom:10px;}
+  .result-empty p{font-size:13px; line-height:1.55;}
+  .result-body{display:flex; flex-direction:column; gap:18px; animation:fadeIn .4s ease;}
+  .badges-row{display:flex; gap:8px; flex-wrap:wrap;}
+  .badge{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; padding:6px 11px; border-radius:999px; white-space:nowrap;}
+  .badge-frio{background:var(--cold-soft); color:var(--cold);}
+  .badge-morno{background:var(--warm-soft); color:var(--warm);}
+  .badge-quente{background:var(--hot-soft); color:var(--hot);}
+  .badge-priority{background:var(--surface-strong); color:var(--ink-soft); border:1px solid var(--line);}
+
+  /* Ring gauge (elemento de assinatura) */
+  .ring-wrap{position:relative; width:152px; height:152px; margin:4px auto 0;}
+  .ring-svg{width:100%; height:100%; transform:rotate(-90deg);}
+  .ring-track{fill:none; stroke:rgba(255,255,255,.08); stroke-width:10;}
+  .ring-progress{fill:none; stroke-width:10; stroke-linecap:round; transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1);}
+  .ring-progress.ring-frio{stroke:var(--cold); filter:drop-shadow(0 0 10px rgba(58,160,255,.55));}
+  .ring-progress.ring-morno{stroke:var(--warm); filter:drop-shadow(0 0 10px rgba(255,176,32,.55));}
+  .ring-progress.ring-quente{stroke:var(--hot); filter:drop-shadow(0 0 10px rgba(255,92,92,.55));}
+  .ring-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+  .ring-score{font-family:var(--font-display); font-size:34px; font-weight:700; color:var(--ink); line-height:1;}
+  .ring-max{font-size:11.5px; color:var(--ink-faint); margin-top:3px; font-family:var(--font-mono);}
+  .ring-legend{display:flex; justify-content:center; gap:14px; margin-top:14px; font-size:11px; font-family:var(--font-mono); color:var(--ink-soft); flex-wrap:wrap;}
+  .ring-legend .rl{display:flex; align-items:center; gap:5px;}
+  .ring-legend .rl i{width:7px; height:7px; border-radius:50%; display:inline-block;}
+  .ring-legend .frio i{background:var(--cold);} .ring-legend .morno i{background:var(--warm);} .ring-legend .quente i{background:var(--hot);}
+
+  .next-action{background:rgba(58,160,255,.09); border:1px solid rgba(58,160,255,.2); border-radius:var(--radius-md); padding:14px 16px; display:flex; gap:12px; align-items:flex-start;}
+  .next-action .na-icon{font-size:18px;}
+  .next-action strong{display:block; font-size:12px; color:var(--brand); text-transform:uppercase; letter-spacing:.03em; margin-bottom:3px;}
+  .next-action p{font-size:13.5px; color:var(--ink);}
+
+  .breakdown{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:var(--radius-md); overflow:hidden;}
+  .breakdown li{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 14px; font-size:12.5px; font-family:var(--font-mono); border-bottom:1px solid var(--line); background:rgba(255,255,255,.02);}
+  .breakdown li:last-child{border-bottom:none;}
+  .breakdown li.achieved{color:var(--ink);}
+  .breakdown li:not(.achieved){color:var(--ink-faint);}
+  .breakdown li.achieved .pt{color:var(--success); font-weight:700;}
+  .breakdown li:not(.achieved) .pt{color:var(--ink-faint);}
+
+  .wa-box{background:var(--surface-soft); border:1px solid var(--line); border-radius:var(--radius-md); padding:14px;}
+  .wa-box textarea{width:100%; border:none; background:transparent; resize:vertical; min-height:90px; font-size:13px; color:var(--ink); font-family:var(--font-body); padding:0;}
+  .wa-actions{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;}
+  .btn-wa{background:#1EA952; color:#fff; border:none; border-radius:var(--radius-sm); padding:9px 14px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; box-shadow:0 8px 20px -8px rgba(30,169,82,.55);}
+  .btn-wa[aria-disabled="true"]{background:var(--surface-strong); color:var(--ink-faint); box-shadow:none; pointer-events:none;}
+  .result-footer{display:flex; gap:10px; margin-top:auto; padding-top:6px;}
+
+  /* Painel */
+  .stats-row{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:16px;}
+  .stat-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); padding:16px 18px; cursor:pointer; text-align:left; transition:border-color .15s, transform .15s; backdrop-filter:blur(16px);}
+  .stat-card:hover{transform:translateY(-2px);}
+  .stat-card .stat-num{font-family:var(--font-display); font-size:26px; font-weight:700; color:var(--ink);}
+  .stat-card .stat-label{font-size:12px; color:var(--ink-soft); margin-top:2px;}
+  .stat-card.frio{border-top:3px solid var(--cold);}
+  .stat-card.morno{border-top:3px solid var(--warm);}
+  .stat-card.quente{border-top:3px solid var(--hot);}
+  .stat-card.total{border-top:3px solid var(--brand);}
+
+  .demo-note{font-size:12px; color:var(--ink-faint); font-style:italic; margin:0 2px 16px;}
+
+  .toolbar{display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
+  .toolbar input[type=search]{flex:1; min-width:200px; padding:10px 14px; border-radius:var(--radius-sm); border:1px solid var(--line); background:var(--surface-soft); color:var(--ink);}
+  .toolbar input[type=search]::placeholder{color:var(--ink-faint);}
+  .toolbar select{padding:10px 12px; border-radius:var(--radius-sm); border:1px solid var(--line); background:var(--surface-soft); color:var(--ink); color-scheme:dark;}
+
+  .leads-list{display:flex; flex-direction:column; gap:10px;}
+  .lead-row{display:flex; align-items:center; gap:16px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); padding:13px 18px; flex-wrap:wrap; backdrop-filter:blur(16px);}
+  .lead-id{flex:1 1 220px; display:flex; align-items:center; gap:12px; min-width:180px;}
+  .avatar{width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13.5px; flex-shrink:0;}
+  .lead-id .li-text strong{display:block; font-size:14px; color:var(--ink);}
+  .lead-id .li-text span{font-size:12px; color:var(--ink-soft);}
+  .lead-score-col{width:60px; text-align:center; font-family:var(--font-mono); font-weight:700; font-size:16px; color:var(--ink);}
+  .lead-badge-col{width:112px;}
+  .lead-status-col{width:180px;}
+  .lead-status-col select{width:100%; padding:8px 10px; border-radius:var(--radius-sm); border:1px solid var(--line); background:var(--surface-soft); font-size:12.5px; font-weight:600; color-scheme:dark;}
+  .status-novo{color:#63A9FF;} .status-contatado{color:#B9A6FF;} .status-em-negociacao{color:#FFC24D;}
+  .status-convertido{color:#4FE3AE;} .status-perdido{color:#FF8A8A;}
+  .lead-actions-col{margin-left:auto;}
+  .empty-state{padding:40px 20px; text-align:center; color:var(--ink-faint); font-size:13.5px; background:var(--surface); border:1px dashed var(--line); border-radius:var(--radius-md);}
+
+  /* Modal */
+  .modal-overlay{position:fixed; inset:0; background:rgba(2,5,12,.6); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:20px; z-index:50;}
+  .modal{background:rgba(10,15,28,.92); border:1px solid var(--line); border-radius:var(--radius-lg); max-width:520px; width:100%; max-height:88vh; overflow-y:auto; padding:26px; position:relative; box-shadow:0 30px 80px -20px rgba(0,0,0,.7); backdrop-filter:blur(24px); animation:pop .25s ease;}
+  @keyframes pop{from{opacity:0; transform:scale(.96) translateY(8px);} to{opacity:1; transform:none;}}
+  .modal-close{position:absolute; top:16px; right:16px; width:30px; height:30px; border-radius:50%; border:1px solid var(--line); background:var(--surface-soft); cursor:pointer; font-size:15px; color:var(--ink-soft);}
+
+  footer.app-footer{text-align:center; color:var(--ink-faint); font-size:12px; margin-top:36px;}
+
+  @media (max-width:860px){
+    .novo-grid{grid-template-columns:1fr;}
+    .field-row.two{grid-template-columns:1fr;}
+    .stats-row{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:600px){
+    .app{padding:20px 14px 50px;}
+    .topbar{flex-direction:column; align-items:flex-start;}
+    .tabs{width:100%;}
+    .tab-btn{flex:1; justify-content:center;}
+    .lead-actions-col{margin-left:0; width:100%;}
+    .lead-actions-col .btn-ghost{width:100%;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 17l6-6 4 4 8-9"/>
+          <path d="M15 6h6v6"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>LeadGrow</h1>
+        <p>Qualificação de leads para lojistas venderem mais</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="novo" type="button">Novo lead</button>
+      <button class="tab-btn" data-tab="painel" type="button">Painel <span class="tab-count" id="tab-count">0</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===== TAB: NOVO LEAD ===== -->
+    <section id="panel-novo" class="panel active">
+      <div class="novo-grid">
+
+        <form id="lead-form" class="card form-card" novalidate>
+          <div class="card-head" style="padding:0 0 4px;">
+            <h2>Cadastrar lead</h2>
+            <p>Preencha os dados recebidos do anúncio para calcular a pontuação.</p>
+          </div>
+
+          <div class="field-row two">
+            <div class="field">
+              <label for="f-nome">Nome do lead</label>
+              <input id="f-nome" type="text" placeholder="Ex.: Camila Rocha" required>
+            </div>
+            <div class="field">
+              <label for="f-empresa">Empresa / loja</label>
+              <input id="f-empresa" type="text" placeholder="Ex.: Bella Modas" required>
+            </div>
+          </div>
+
+          <div class="field-row two">
+            <div class="field">
+              <label for="f-segmento">Segmento</label>
+              <select id="f-segmento">
+                <option>Moda Feminina</option>
+                <option>Moda Masculina</option>
+                <option>Moda Infantil</option>
+                <option>Moda Plus Size</option>
+                <option>Moda Fitness e Praia</option>
+                <option>Moda Casual e Básica</option>
+                <option>Moda Íntima</option>
+                <option>Uniformes e Roupas Profissionais</option>
+                <option>Calçados e acessórios</option>
+                <option>Multimarcas</option>
+                <option>Outro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-origem">Origem do lead</label>
+              <select id="f-origem">
+                <option>Facebook Ads</option>
+                <option>Instagram Ads</option>
+                <option>Google Ads</option>
+                <option>Indicação</option>
+                <option>Site / orgânico</option>
+                <option>WhatsApp</option>
+                <option>Outro</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-whatsapp">WhatsApp</label>
+            <input id="f-whatsapp" type="tel" placeholder="(47) 99999-9999">
+          </div>
+
+          <div class="field-row two">
+            <div class="field field-pill">
+              <label>Demonstrou interesse em aumentar as vendas?</label>
+              <div class="pill-toggle" data-name="interesse">
+                <button type="button" class="pill-opt" data-value="sim" aria-pressed="false">Sim</button>
+                <button type="button" class="pill-opt" data-value="nao" aria-pressed="false">Não</button>
+              </div>
+            </div>
+            <div class="field field-pill">
+              <label>Possui orçamento disponível?</label>
+              <div class="pill-toggle" data-name="orcamento">
+                <button type="button" class="pill-opt" data-value="sim" aria-pressed="false">Sim</button>
+                <button type="button" class="pill-opt" data-value="nao" aria-pressed="false">Não</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-prazo">Prazo para começar</label>
+            <select id="f-prazo">
+              <option value="este-mes">Este mês</option>
+              <option value="proximo-mes">Próximo mês</option>
+              <option value="2-3-meses">Em 2 a 3 meses</option>
+              <option value="sem-previsao">Ainda sem previsão</option>
+            </select>
+          </div>
+
+          <label class="checkbox-field">
+            <input type="checkbox" id="f-consultor">
+            <span>O lead pediu para falar com um consultor agora</span>
+          </label>
+
+          <div class="field">
+            <label for="f-obs">Observações</label>
+            <textarea id="f-obs" rows="3" placeholder="Alguma informação extra sobre o lead..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary btn-block">Calcular pontuação</button>
+        </form>
+
+        <aside class="card result-card">
+          <div id="result-empty" class="result-empty">
+            <div class="re-icon">📋</div>
+            <p>Preencha o formulário para ver a pontuação, a classificação, a próxima ação e a mensagem sugerida de WhatsApp.</p>
+          </div>
+          <div id="result-body" class="result-body hidden"></div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- ===== TAB: PAINEL ===== -->
+    <section id="panel-painel" class="panel">
+      <div class="stats-row" id="stats-row"></div>
+      <p class="demo-note">Os leads abaixo incluem dados fictícios de demonstração — cadastre um novo lead para ver o painel atualizar em tempo real.</p>
+
+      <div class="toolbar">
+        <input type="search" id="search-input" placeholder="Buscar por nome ou loja...">
+        <select id="filter-temp">
+          <option value="todas">Todas as temperaturas</option>
+          <option value="frio">❄️ Frio</option>
+          <option value="morno">🌤️ Morno</option>
+          <option value="quente">🔥 Quente</option>
+        </select>
+        <select id="filter-status">
+          <option value="todos">Todos os status</option>
+          <option>Novo</option>
+          <option>Contatado</option>
+          <option>Em negociação</option>
+          <option>Convertido</option>
+          <option>Perdido</option>
+        </select>
+      </div>
+
+      <div class="leads-list" id="leads-list"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">LeadGrow · ferramenta interna de qualificação de leads</footer>
+</div>
+
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var MAX_SCORE = 115;
+  var STATUS_OPTIONS = ['Novo','Contatado','Em negociação','Convertido','Perdido'];
+
+  var leads = [];
+  var pillState = { interesse: null, orcamento: null };
+  var activeFilters = { search:'', temp:'todas', status:'todos' };
+
+  /* ---------- Helpers ---------- */
+  function esc(str){
+    var d = document.createElement('div');
+    d.textContent = (str === null || str === undefined) ? '' : String(str);
+    return d.innerHTML;
+  }
+  function uid(){ return 'lead-' + Date.now() + '-' + Math.floor(Math.random()*1000); }
+  function slugStatus(s){
+    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-');
+  }
+  function initials(nome){
+    var parts = nome.trim().split(/\s+/).slice(0,2);
+    return parts.map(function(w){ return w[0]; }).join('').toUpperCase();
+  }
+
+  /* ---------- Scoring ---------- */
+  function calculateScore(data){
+    var items = [];
+    var score = 0;
+    function add(label, achieved, points){
+      var pts = achieved ? points : 0;
+      score += pts;
+      items.push({ label: label, points: pts, achieved: achieved });
+    }
+    add('Preencheu o formulário', true, 10);
+    add('Informou WhatsApp', !!(data.whatsapp && data.whatsapp.trim()), 10);
+    add('Demonstrou interesse em aumentar as vendas', data.interesse === 'sim', 20);
+    add('Possui orçamento disponível', data.orcamento === 'sim', 20);
+    add('Pretende começar este mês', data.prazo === 'este-mes', 25);
+    add('Pediu para falar com um consultor', !!data.consultor, 30);
+    return { score: score, items: items };
+  }
+
+  function classify(score){
+    if (score >= 70) return { key:'quente', label:'Quente', icon:'🔥', priority:'Prioridade alta', action:'Contato imediato pelo WhatsApp ou ligação — este lead está pronto para avançar agora.' };
+    if (score >= 40) return { key:'morno', label:'Morno', icon:'🌤️', priority:'Prioridade média', action:'Entrar em contato para entender melhor as necessidades do lojista e mapear o momento de compra.' };
+    return { key:'frio', label:'Frio', icon:'❄️', priority:'Prioridade baixa', action:'Adicionar à régua de nutrição (conteúdos e cases de sucesso) e agendar novo contato em cerca de 15 dias.' };
+  }
+
+  function buildMessage(classification, lead){
+    var nome = (lead.nome || '').trim().split(/\s+/)[0] || '';
+    var empresa = lead.empresa || 'sua loja';
+    var segmento = (lead.segmento || '').toLowerCase();
+    if (classification.key === 'frio'){
+      return 'Oi ' + nome + '! Tudo bem? 😊 Vi que a ' + empresa + ' passou por aqui e separei um conteúdo rápido sobre como lojas de ' + (segmento || 'varejo') + ' estão vendendo mais online. Sem compromisso nenhum — é só chamar por aqui quando quiser bater um papo!';
+    }
+    if (classification.key === 'morno'){
+      return 'Oi ' + nome + '! Aqui é da equipe LeadGrow 👋 Vi que a ' + empresa + ' tem interesse em vender mais. Consegue me contar rapidinho quais são os maiores desafios de vendas hoje? Assim já te mostro como podemos ajudar.';
+    }
+    var prazoFrase = lead.prazo === 'este-mes' ? 'ainda este mês' : 'muito em breve';
+    return 'Oi ' + nome + '! Tudo bem? 🚀 Vi que a ' + empresa + ' está pronta pra vender mais ' + prazoFrase + '. Posso te ligar agora mesmo ou prefere que a gente marque uma conversa rápida ainda hoje?';
+  }
+
+  function waLink(whatsapp, message){
+    var digits = (whatsapp || '').replace(/\D/g,'');
+    if (!digits) return null;
+    if (digits.length <= 11) digits = '55' + digits;
+    return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(message);
+  }
+
+  /* ---------- Seed data (fictício) ---------- */
+  function seedLeads(){
+    var raw = [
+      { nome:'Camila Rocha', empresa:'Bella Modas', segmento:'Moda Feminina', origem:'Instagram Ads', whatsapp:'(47) 99123-4567', interesse:'sim', orcamento:'sim', prazo:'este-mes', consultor:true, observacoes:'Quer lançar a coleção de inverno e pediu contato urgente.', status:'Em negociação' },
+      { nome:'João Pedro Alves', empresa:'Uniforte Confecções', segmento:'Uniformes e Roupas Profissionais', origem:'Facebook Ads', whatsapp:'(47) 98888-1122', interesse:'sim', orcamento:'nao', prazo:'proximo-mes', consultor:false, observacoes:'Ainda está organizando o orçamento do próximo trimestre.', status:'Novo' },
+      { nome:'Fernanda Lima', empresa:'Espaço Plus Moda', segmento:'Moda Plus Size', origem:'Indicação', whatsapp:'(47) 99777-3344', interesse:'sim', orcamento:'sim', prazo:'2-3-meses', consultor:false, observacoes:'Foi indicada por outra cliente da agência.', status:'Contatado' },
+      { nome:'Marcos Souza', empresa:'Point Multimarcas', segmento:'Multimarcas', origem:'Google Ads', whatsapp:'', interesse:'nao', orcamento:'nao', prazo:'sem-previsao', consultor:false, observacoes:'Só queria saber preços, sem intenção imediata.', status:'Perdido' },
+      { nome:'Patrícia Gomes', empresa:'Pé no Chão Calçados', segmento:'Calçados e acessórios', origem:'Site / orgânico', whatsapp:'(47) 99222-5566', interesse:'sim', orcamento:'sim', prazo:'este-mes', consultor:false, observacoes:'Quer uma campanha para a nova coleção de calçados.', status:'Convertido' },
+      { nome:'Rafael Torres', empresa:'Onda Beachwear', segmento:'Moda Fitness e Praia', origem:'WhatsApp', whatsapp:'(47) 99555-7788', interesse:'sim', orcamento:'nao', prazo:'proximo-mes', consultor:false, observacoes:'Pediu orçamento, mas ainda vai decidir com o sócio.', status:'Novo' },
+      { nome:'Diego Martins', empresa:'Fashion Kids Loja Infantil', segmento:'Moda Infantil', origem:'Facebook Ads', whatsapp:'(47) 99333-9900', interesse:'nao', orcamento:'nao', prazo:'sem-previsao', consultor:false, observacoes:'Preencheu o formulário por curiosidade, sem intenção clara.', status:'Perdido' }
+    ];
+    return raw.map(function(r, i){
+      var result = calculateScore(r);
+      var c = classify(result.score);
+      var lead = {};
+      for (var k in r) lead[k] = r[k];
+      lead.id = 'seed-' + i;
+      lead.score = result.score;
+      lead.items = result.items;
+      lead.classification = c.key;
+      lead.createdAt = Date.now() - (raw.length - i) * 86400000;
+      return lead;
+    });
+  }
+
+  /* ---------- Render: anel de pontuação + breakdown (shared) ---------- */
+  function gaugeHTML(score){
+    var pct = Math.max(0, Math.min(100, (score / MAX_SCORE) * 100));
+    var c = classify(score);
+    var r = 52;
+    var circumference = 2 * Math.PI * r;
+    var offset = circumference * (1 - pct / 100);
+    return '' +
+      '<div class="ring-wrap">' +
+        '<svg viewBox="0 0 120 120" class="ring-svg">' +
+          '<circle cx="60" cy="60" r="' + r + '" class="ring-track"></circle>' +
+          '<circle cx="60" cy="60" r="' + r + '" class="ring-progress ring-' + c.key + '" stroke-dasharray="' + circumference.toFixed(2) + '" stroke-dashoffset="' + offset.toFixed(2) + '"></circle>' +
+        '</svg>' +
+        '<div class="ring-center"><span class="ring-score">' + score + '</span><span class="ring-max">/ ' + MAX_SCORE + ' pts</span></div>' +
+      '</div>' +
+      '<div class="ring-legend">' +
+        '<span class="rl frio"><i></i>Frio 0–39</span>' +
+        '<span class="rl morno"><i></i>Morno 40–69</span>' +
+        '<span class="rl quente"><i></i>Quente 70+</span>' +
+      '</div>';
+  }
+
+  function breakdownHTML(items){
+    return '<ul class="breakdown">' + items.map(function(it){
+      return '<li class="' + (it.achieved ? 'achieved' : '') + '">' +
+        '<span>' + (it.achieved ? '✓' : '—') + ' ' + esc(it.label) + '</span>' +
+        '<span class="pt">+' + it.points + '</span>' +
+      '</li>';
+    }).join('') + '</ul>';
+  }
+
+  /* ---------- Render: result panel ---------- */
+  function renderResult(lead){
+    var c = classify(lead.score);
+    var message = buildMessage(c, lead);
+    lead._message = message;
+    var link = waLink(lead.whatsapp, message);
+
+    document.getElementById('result-empty').classList.add('hidden');
+    var body = document.getElementById('result-body');
+    body.classList.remove('hidden');
+
+    body.innerHTML =
+      '<div class="badges-row" style="justify-content:center;">' +
+        '<span class="badge badge-' + c.key + '">' + c.icon + ' ' + c.label + '</span>' +
+        '<span class="badge badge-priority">' + c.priority + '</span>' +
+      '</div>' +
+      gaugeHTML(lead.score) +
+      '<div class="next-action"><span class="na-icon">🎯</span><div><strong>Próxima ação recomendada</strong><p>' + esc(c.action) + '</p></div></div>' +
+      '<div><label style="font-size:12.5px;font-weight:600;color:var(--ink-soft);display:block;margin-bottom:6px;">Como chegamos a essa pontuação</label>' + breakdownHTML(lead.items) + '</div>' +
+      '<div class="wa-box">' +
+        '<label style="font-size:12.5px;font-weight:600;color:var(--ink-soft);display:block;margin-bottom:8px;">Mensagem sugerida para WhatsApp</label>' +
+        '<textarea id="wa-message-text" rows="4">' + esc(message) + '</textarea>' +
+        '<div class="wa-actions">' +
+          '<button type="button" class="btn-ghost" id="btn-copy-msg">Copiar mensagem</button>' +
+          (link ? '<a class="btn-wa" href="' + link + '" target="_blank" rel="noopener">Abrir no WhatsApp</a>' : '<span class="btn-wa" aria-disabled="true">Sem WhatsApp informado</span>') +
+        '</div>' +
+      '</div>' +
+      '<div class="result-footer">' +
+        '<button type="button" class="btn-ghost" id="btn-novo-lead" style="flex:1;">Cadastrar outro lead</button>' +
+        '<button type="button" class="btn-primary" id="btn-ver-painel" style="flex:1;">Ver no painel</button>' +
+      '</div>';
+
+    document.getElementById('btn-copy-msg').addEventListener('click', function(){
+      copyText(document.getElementById('wa-message-text').value, this);
+    });
+    document.getElementById('btn-novo-lead').addEventListener('click', function(){
+      document.getElementById('result-body').classList.add('hidden');
+      document.getElementById('result-empty').classList.remove('hidden');
+      document.getElementById('lead-form').reset();
+      resetPills();
+      document.getElementById('f-nome').focus();
+    });
+    document.getElementById('btn-ver-painel').addEventListener('click', function(){
+      switchTab('painel');
+    });
+  }
+
+  function copyText(text, btn){
+    function done(){
+      var original = btn.textContent;
+      btn.textContent = 'Copiado ✓';
+      setTimeout(function(){ btn.textContent = original; }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, cb){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  /* ---------- Render: painel ---------- */
+  function renderStats(){
+    var counts = { frio:0, morno:0, quente:0 };
+    leads.forEach(function(l){ counts[l.classification]++; });
+    document.getElementById('stats-row').innerHTML =
+      '<button type="button" class="stat-card frio" data-filter-temp="frio"><div class="stat-num">' + counts.frio + '</div><div class="stat-label">❄️ Leads frios</div></button>' +
+      '<button type="button" class="stat-card morno" data-filter-temp="morno"><div class="stat-num">' + counts.morno + '</div><div class="stat-label">🌤️ Leads mornos</div></button>' +
+      '<button type="button" class="stat-card quente" data-filter-temp="quente"><div class="stat-num">' + counts.quente + '</div><div class="stat-label">🔥 Leads quentes</div></button>' +
+      '<button type="button" class="stat-card total" data-filter-temp="todas"><div class="stat-num">' + leads.length + '</div><div class="stat-label">📋 Total de leads</div></button>';
+
+    document.querySelectorAll('#stats-row .stat-card').forEach(function(card){
+      card.addEventListener('click', function(){
+        document.getElementById('filter-temp').value = this.dataset.filterTemp;
+        activeFilters.temp = this.dataset.filterTemp;
+        renderLeadsList();
+      });
+    });
+    document.getElementById('tab-count').textContent = leads.length;
+  }
+
+  function filteredLeads(){
+    return leads.filter(function(l){
+      if (activeFilters.temp !== 'todas' && l.classification !== activeFilters.temp) return false;
+      if (activeFilters.status !== 'todos' && l.status !== activeFilters.status) return false;
+      if (activeFilters.search){
+        var q = activeFilters.search.toLowerCase();
+        if (l.nome.toLowerCase().indexOf(q) === -1 && l.empresa.toLowerCase().indexOf(q) === -1) return false;
+      }
+      return true;
+    }).sort(function(a,b){ return b.score - a.score; });
+  }
+
+  function renderLeadsList(){
+    var list = document.getElementById('leads-list');
+    var data = filteredLeads();
+    if (!data.length){
+      list.innerHTML = '<div class="empty-state">Nenhum lead encontrado com esses filtros.</div>';
+      return;
+    }
+    list.innerHTML = data.map(function(l){
+      var c = classify(l.score);
+      return '' +
+      '<div class="lead-row" data-id="' + l.id + '">' +
+        '<div class="lead-id">' +
+          '<div class="avatar">' + esc(initials(l.nome)) + '</div>' +
+          '<div class="li-text"><strong>' + esc(l.nome) + '</strong><span>' + esc(l.empresa) + '</span></div>' +
+        '</div>' +
+        '<div class="lead-score-col">' + l.score + '</div>' +
+        '<div class="lead-badge-col"><span class="badge badge-' + c.key + '">' + c.icon + ' ' + c.label + '</span></div>' +
+        '<div class="lead-status-col">' +
+          '<select class="status-select status-' + slugStatus(l.status) + '" data-id="' + l.id + '">' +
+            STATUS_OPTIONS.map(function(s){ return '<option value="' + s + '"' + (s === l.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') +
+          '</select>' +
+        '</div>' +
+        '<div class="lead-actions-col"><button type="button" class="btn-ghost btn-detail" data-id="' + l.id + '">Ver detalhes</button></div>' +
+      '</div>';
+    }).join('');
+
+    list.querySelectorAll('.status-select').forEach(function(sel){
+      sel.addEventListener('change', function(){
+        var lead = leads.filter(function(x){ return x.id === sel.dataset.id; })[0];
+        if (lead){
+          lead.status = sel.value;
+          sel.className = 'status-select status-' + slugStatus(lead.status);
+        }
+      });
+    });
+    list.querySelectorAll('.btn-detail').forEach(function(btn){
+      btn.addEventListener('click', function(){ openModal(btn.dataset.id); });
+    });
+  }
+
+  /* ---------- Modal de detalhes ---------- */
+  function openModal(id){
+    var lead = leads.filter(function(x){ return x.id === id; })[0];
+    if (!lead) return;
+    var c = classify(lead.score);
+    var message = lead._message || buildMessage(c, lead);
+    var link = waLink(lead.whatsapp, message);
+
+    document.getElementById('modal-body').innerHTML =
+      '<button type="button" class="modal-close" id="modal-close-btn" aria-label="Fechar">✕</button>' +
+      '<h2 style="font-size:19px;margin-bottom:2px;">' + esc(lead.nome) + '</h2>' +
+      '<p style="font-size:13px;color:var(--ink-soft);margin-bottom:16px;">' + esc(lead.empresa) + ' · ' + esc(lead.segmento) + ' · ' + esc(lead.origem) + '</p>' +
+      '<div class="badges-row" style="justify-content:center;margin-bottom:14px;">' +
+        '<span class="badge badge-' + c.key + '">' + c.icon + ' ' + c.label + '</span>' +
+        '<span class="badge badge-priority">' + c.priority + '</span>' +
+      '</div>' +
+      gaugeHTML(lead.score) +
+      '<div class="next-action" style="margin-top:16px;"><span class="na-icon">🎯</span><div><strong>Próxima ação recomendada</strong><p>' + esc(c.action) + '</p></div></div>' +
+      '<div style="margin-top:16px;"><label style="font-size:12.5px;font-weight:600;color:var(--ink-soft);display:block;margin-bottom:6px;">Como chegamos a essa pontuação</label>' + breakdownHTML(lead.items) + '</div>' +
+      '<div class="wa-box" style="margin-top:16px;">' +
+        '<label style="font-size:12.5px;font-weight:600;color:var(--ink-soft);display:block;margin-bottom:8px;">Mensagem sugerida para WhatsApp</label>' +
+        '<textarea id="modal-wa-text" rows="4">' + esc(message) + '</textarea>' +
+        '<div class="wa-actions">' +
+          '<button type="button" class="btn-ghost" id="modal-copy-btn">Copiar mensagem</button>' +
+          (link ? '<a class="btn-wa" href="' + link + '" target="_blank" rel="noopener">Abrir no WhatsApp</a>' : '<span class="btn-wa" aria-disabled="true">Sem WhatsApp informado</span>') +
+        '</div>' +
+      '</div>' +
+      (lead.observacoes ? '<div style="margin-top:16px;"><label style="font-size:12.5px;font-weight:600;color:var(--ink-soft);display:block;margin-bottom:6px;">Observações</label><p style="font-size:13px;color:var(--ink);">' + esc(lead.observacoes) + '</p></div>' : '') +
+      '<div style="margin-top:18px;"><label style="font-size:12.5px;font-weight:600;color:var(--ink-soft);display:block;margin-bottom:6px;">Status</label>' +
+        '<select id="modal-status-select" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background-color:#0E1626;font-weight:600;color-scheme:dark;">' +
+          STATUS_OPTIONS.map(function(s){ return '<option value="' + s + '"' + (s === lead.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') +
+        '</select>' +
+      '</div>';
+
+    document.getElementById('modal-overlay').classList.remove('hidden');
+    document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+    document.getElementById('modal-copy-btn').addEventListener('click', function(){
+      copyText(document.getElementById('modal-wa-text').value, this);
+    });
+    document.getElementById('modal-status-select').addEventListener('change', function(){
+      lead.status = this.value;
+      renderLeadsList();
+      renderStats();
+    });
+  }
+  function closeModal(){
+    document.getElementById('modal-overlay').classList.add('hidden');
+  }
+
+  /* ---------- Tabs ---------- */
+  function switchTab(name){
+    document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === name); });
+    document.getElementById('panel-novo').classList.toggle('active', name === 'novo');
+    document.getElementById('panel-painel').classList.toggle('active', name === 'painel');
+  }
+
+  /* ---------- Pill toggles ---------- */
+  function resetPills(){
+    pillState = { interesse:null, orcamento:null };
+    document.querySelectorAll('.pill-opt').forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+  }
+
+  /* ---------- Init ---------- */
+  function init(){
+    leads = seedLeads();
+
+    document.querySelectorAll('.tab-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){ switchTab(btn.dataset.tab); });
+    });
+
+    document.querySelectorAll('.pill-opt').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var group = btn.closest('.pill-toggle');
+        var name = group.dataset.name;
+        group.querySelectorAll('.pill-opt').forEach(function(b){ b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+        pillState[name] = btn.dataset.value;
+      });
+    });
+
+    document.getElementById('lead-form').addEventListener('submit', function(e){
+      e.preventDefault();
+      var submitBtn = this.querySelector('button[type=submit]');
+      var original = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Calculando pontuação...';
+
+      var data = {
+        nome: document.getElementById('f-nome').value.trim(),
+        empresa: document.getElementById('f-empresa').value.trim(),
+        segmento: document.getElementById('f-segmento').value,
+        origem: document.getElementById('f-origem').value,
+        whatsapp: document.getElementById('f-whatsapp').value.trim(),
+        interesse: pillState.interesse || 'nao',
+        orcamento: pillState.orcamento || 'nao',
+        prazo: document.getElementById('f-prazo').value,
+        consultor: document.getElementById('f-consultor').checked,
+        observacoes: document.getElementById('f-obs').value.trim()
+      };
+
+      setTimeout(function(){
+        var result = calculateScore(data);
+        var c = classify(result.score);
+        var lead = {};
+        for (var k in data) lead[k] = data[k];
+        lead.id = uid();
+        lead.score = result.score;
+        lead.items = result.items;
+        lead.classification = c.key;
+        lead.status = 'Novo';
+        lead.createdAt = Date.now();
+
+        leads.unshift(lead);
+        renderResult(lead);
+        renderStats();
+        renderLeadsList();
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = original;
+      }, 450);
+    });
+
+    document.getElementById('search-input').addEventListener('input', function(){
+      activeFilters.search = this.value.trim();
+      renderLeadsList();
+    });
+    document.getElementById('filter-temp').addEventListener('change', function(){
+      activeFilters.temp = this.value;
+      renderLeadsList();
+    });
+    document.getElementById('filter-status').addEventListener('change', function(){
+      activeFilters.status = this.value;
+      renderLeadsList();
+    });
+
+    document.getElementById('modal-overlay').addEventListener('click', function(e){
+      if (e.target === this) closeModal();
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape') closeModal();
+    });
+
+    renderStats();
+    renderLeadsList();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
